@@ -91,13 +91,6 @@ df_resumo = pd.DataFrame({
 })
 
 
-Estrutura Sugerida do Repositório
-
-risco-performance-carteira/
-├── data/               # Bases de dados ou séries utilizadas (se aplicável)
-├── scripts/            # Scripts Python responsáveis pelo cálculo das métricas
-├── powerbi/            # Arquivo do relatório (.pbix) e captura do dashboard
-└── README.md           # Documentação do projeto
 
 
 Observação:
