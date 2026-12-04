@@ -41,4 +41,42 @@ Estruturar um fluxo de dados reprodutível entre Python e Power BI para acompanh
 - **Tabela Resumo:** consolidação dos principais indicadores calculados em Python.
 - **Filtros:** segmentações para exploração do período analisado.
 
+import numpy as np
+import pandas as pd
+
+# 1. Criar dados de exemplo (252 dias úteis)
+np.random.seed(42)
+datas = pd.bdate_range(start="2025-01-01", periods=252)
+retornos = np.random.normal(loc=0.0005, scale=0.012, size=252)
+
+# 2. Montar uma tabela (DataFrame) com evolução acumulada e drawdown
+cota = (1 + pd.Series(retornos, index=datas)).cumprod()
+pico = cota.cummax()
+drawdown = (cota - pico) / pico
+
+df_risco_diario = pd.DataFrame({
+    "Data": datas,
+    "Retorno_Diario": retornos,
+    "Cota_Acumulada": cota.values,
+    "Drawdown": drawdown.values,
+})
+
+# 3. Tabela resumo com os indicadores principais
+df_resumo = pd.DataFrame({
+    "Indicador": [
+        "Retorno Acumulado (%)",
+        "Volatilidade Anual (%)",
+        "Maximum Drawdown (%)",
+        "VaR Diário 95% (%)",
+    ],
+    "Valor": [
+        round((cota.iloc[-1] - 1) * 100, 2),
+        round(np.std(retornos, ddof=1) * np.sqrt(252) * 100, 2),
+        round(drawdown.min() * 100, 2),
+        round(np.percentile(retornos, 5) * 100, 2),
+    ],
+})
 ---
+
+
+
